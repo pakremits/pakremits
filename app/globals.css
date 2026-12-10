@@ -92,10 +92,12 @@
   --radius-panel-lg: 22px;
 
   /* Inter everywhere; Bricolage survives only as `font-hero` on the home
-     hero headline. */
-  --font-display: var(--font-inter), system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-hero: var(--font-bricolage), var(--font-inter), sans-serif;
+     hero headline. Each family's latin-ext face comes first: its
+     unicode-range limits it to characters such as ₨, and every other
+     character falls through to the main face (lib/fonts.ts). */
+  --font-display: var(--font-inter-ext), var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter-ext), var(--font-inter), system-ui, sans-serif;
+  --font-hero: var(--font-bricolage-ext), var(--font-bricolage), var(--font-inter-ext), var(--font-inter), sans-serif;
   --font-urdu: var(--font-nastaliq), serif;
 }
 
