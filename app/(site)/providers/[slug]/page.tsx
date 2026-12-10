@@ -348,15 +348,34 @@ export default async function ProviderPage({ params }: { params: Promise<{ slug:
         dangerouslySetInnerHTML={{
           __html: jsonLd({
             '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'PakRemits', item: SITE },
-              { '@type': 'ListItem', position: 2, name: 'Providers', item: `${SITE}/providers` },
+            '@graph': [
               {
-                '@type': 'ListItem',
-                position: 3,
-                name: provider.name,
-                item: `${SITE}/providers/${provider.slug}`,
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  { '@type': 'ListItem', position: 1, name: 'PakRemits', item: SITE },
+                  { '@type': 'ListItem', position: 2, name: 'Providers', item: `${SITE}/providers` },
+                  {
+                    '@type': 'ListItem',
+                    position: 3,
+                    name: provider.name,
+                    item: `${SITE}/providers/${provider.slug}`,
+                  },
+                ],
+              },
+              // Which company the page is about. It is not that company's own
+              // page, so it is described as the subject of a PakRemits page.
+              {
+                '@type': 'WebPage',
+                '@id': `${SITE}/providers/${provider.slug}`,
+                url: `${SITE}/providers/${provider.slug}`,
+                name: `${provider.name} to Pakistan: rates and fees`,
+                isPartOf: { '@type': 'WebSite', name: 'PakRemits', url: SITE },
+                about: {
+                  '@type': 'FinancialService',
+                  name: provider.name,
+                  ...(provider.homepageUrl ? { url: provider.homepageUrl } : {}),
+                  areaServed: { '@type': 'Country', name: 'Pakistan' },
+                },
               },
             ],
           }),

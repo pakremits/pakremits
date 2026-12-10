@@ -25,7 +25,7 @@ import { formatPkr } from '@/lib/ranking/compute'
 import { getComparison } from '@/lib/quotes'
 import { corridorPath } from '@/lib/routes'
 import { MIN_SHARED_CORRIDORS, getProviderCoverage, sharedCorridorCount } from '@/lib/coverage'
-import { publicPageMetadata, jsonLd } from '@/lib/seo'
+import { jsonLd, publicPageMetadata, withBrand } from '@/lib/seo'
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
@@ -84,7 +84,9 @@ export async function pairMetadata(pair: string): Promise<Metadata> {
   const strong = sharedCorridorCount(coverage, a.slug, b.slug) >= MIN_SHARED_CORRIDORS
 
   return publicPageMetadata({
-    title: `${a.name} vs ${b.name}: transfer rates to Pakistan | PakRemits`,
+    // Search results cut titles past about 60 characters; long provider names
+    // drop the brand suffix rather than the words people search for.
+    title: withBrand(`${a.name} vs ${b.name}: transfer rates to Pakistan`),
     description: `Compare ${a.name} and ${b.name} for sending money to Pakistan. Check available exchange rates, fees, delivery options and rupees received.`,
     path: `/compare/${pair}`,
     index: strong,

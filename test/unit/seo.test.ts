@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CORRIDORS } from '@/lib/corridors'
 import { CORRIDOR_CONTENT } from '@/lib/content/corridors'
-import { publicPageMetadata, jsonLd } from '@/lib/seo'
+import { TITLE_LIMIT, jsonLd, publicPageMetadata, withBrand } from '@/lib/seo'
 
 describe('public page metadata', () => {
   it('keeps search and social URLs on the public route', () => {
@@ -33,5 +33,14 @@ describe('jsonLd', () => {
     const out = jsonLd({ name: '</script><script>alert(1)</script>' })
     expect(out).not.toContain('<')
     expect(JSON.parse(out)).toEqual({ name: '</script><script>alert(1)</script>' })
+  })
+})
+
+describe('withBrand', () => {
+  it('adds the brand when the title still fits, and drops it when it would not', () => {
+    expect(withBrand('Wise vs Xoom: transfer rates to Pakistan')).toBe('Wise vs Xoom: transfer rates to Pakistan | PakRemits')
+    const long = 'Western Union vs Wise: transfer rates to Pakistan'
+    expect(withBrand(long)).toBe(long)
+    expect(withBrand(long).length).toBeLessThanOrEqual(TITLE_LIMIT)
   })
 })

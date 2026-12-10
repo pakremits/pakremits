@@ -7,6 +7,15 @@ export function searchIndexingEnabled(): boolean {
   return process.env.ROBOTS_ALLOW_INDEXING === 'true'
 }
 
+/** Longest title that search results show whole, roughly. */
+export const TITLE_LIMIT = 60
+
+/** `title | PakRemits`, unless the suffix would push it past what search results show. */
+export function withBrand(title: string): string {
+  const branded = `${title} | PakRemits`
+  return branded.length <= TITLE_LIMIT ? branded : title
+}
+
 /** Keep search and social previews aligned while each page supplies its own copy. */
 export function publicPageMetadata({
   title,

@@ -85,7 +85,12 @@ export function CardsSkeleton() {
  * The whole /compare page with every value greyed out: what shows between a
  * Compare click and the results, and while the page's quotes load.
  */
-export function ResultsPageSkeleton() {
+/**
+ * What /compare's built HTML holds until the browser has read the query and
+ * ranked the quotes. `title` puts a real heading where the title bones go, so
+ * the page a crawler fetches has its H1; the results replace it.
+ */
+export function ResultsPageSkeleton({ title }: { title?: string }) {
   return (
     <div aria-busy="true">
       <div className="pt-6 sm:py-8">
@@ -97,7 +102,11 @@ export function ResultsPageSkeleton() {
 
       <main className="mx-auto flex max-w-[1120px] flex-col px-6 pt-6 sm:pt-12 lg:block">
         <div className="contents lg:flex lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-          <TitleSkeleton />
+          {title ? (
+            <h1 className="min-w-0 text-[clamp(28px,3.2vw,34px)] leading-tight font-bold">{title}</h1>
+          ) : (
+            <TitleSkeleton />
+          )}
           <CardsSkeleton />
         </div>
 
