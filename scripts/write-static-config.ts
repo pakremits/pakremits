@@ -170,6 +170,30 @@ function pageVariantRedirects(): string[] {
   )
 }
 
+/** Cloudflare's limits: 2,000 exact-path redirects but only 100 with a pattern. */
+const MAX_STATIC_REDIRECTS = 2000
+const MAX_DYNAMIC_REDIRECTS = 100
+
+/**
+ * Exact-path rules first, pattern rules (a `*` splat or a `:placeholder`)
+ * last. Cloudflare counts every rule that follows the first pattern rule
+ * against the 100-rule pattern limit, so the order decides which limit a
+ * rule uses; the first deploy with the page-variant rules was refused
+ * for this. Each list keeps its own order.
+ */
+function orderRedirects(rules: string[]): string[] {
+  const isDynamic = (rule: string) => /[*:]/.test(rule.split(' ')[0])
+  const staticRules = rules.filter((rule) => !isDynamic(rule))
+  const dynamicRules = rules.filter(isDynamic)
+  if (staticRules.length > MAX_STATIC_REDIRECTS || dynamicRules.length > MAX_DYNAMIC_REDIRECTS) {
+    throw new Error(
+      `_redirects has ${staticRules.length} exact and ${dynamicRules.length} pattern rules; ` +
+        `Cloudflare allows ${MAX_STATIC_REDIRECTS} and ${MAX_DYNAMIC_REDIRECTS}`,
+    )
+  }
+  return [...staticRules, ...dynamicRules]
+}
+
 function filesUnder(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -217,7 +241,7 @@ function main() {
 
   const variants = pageVariantRedirects()
   writeFileSync(join(OUT, '_headers'), `${headers.join('\n\n')}\n`)
-  writeFileSync(join(OUT, '_redirects'), `${[...redirects, ...variants].join('\n')}\n`)
+  writeFileSync(join(OUT, '_redirects'), `${orderRedirects([...redirects, ...variants]).join('\n')}\n`)
   console.log(
     `Wrote ${OUT}/_headers (${headers.length} rules, indexing ${searchIndexingEnabled() ? 'on' : 'off'}) ` +
       `and ${OUT}/_redirects (${redirects.length} rules, plus ${variants.length} for URL variants); ` +
