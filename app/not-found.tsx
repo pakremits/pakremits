@@ -7,9 +7,10 @@ import { DEFAULT_LOCALE } from '@/i18n/routing'
 import { CORRIDORS } from '@/lib/corridors'
 import { corridorPath } from '@/lib/routes'
 
+// No robots setting: Next adds `noindex` to the not-found page itself, and a
+// second one here printed two conflicting robots tags.
 export const metadata: Metadata = {
   title: 'Page not found | PakRemits',
-  robots: { index: false, follow: true },
 }
 
 /**

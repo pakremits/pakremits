@@ -149,6 +149,27 @@ const required = [
   ...METHOD_CONTENT.map((entry) => `${methodPath(entry.slug).slice(1)}.html`),
 ]
 
+/**
+ * Permanent redirects from each page's other spellings to its one URL:
+ * `/compare/` and `/compare.html` to `/compare`, `/index.html` to `/`.
+ * Cloudflare's html_handling already redirects these, but with a temporary
+ * 307, which search engines keep re-checking instead of consolidating.
+ * Private pages (admin, alerts) and the 404 pages are left alone.
+ */
+function pageVariantRedirects(): string[] {
+  const pages = filesUnder(OUT)
+    .map((file) => relative(OUT, file).split(sep).join('/'))
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => `/${file.slice(0, -'.html'.length)}`)
+    .filter((path) => !/^\/(admin|alerts|404|_not-found)(\/|$)/.test(path))
+    .sort()
+  return pages.flatMap((path) =>
+    path === '/index'
+      ? [redirect('/index.html', '/', 301)]
+      : [redirect(`${path}.html`, path, 301), redirect(`${path}/`, path, 301)],
+  )
+}
+
 function filesUnder(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -194,11 +215,13 @@ function main() {
     throw new Error(`The build is missing ${missing.length} file(s):\n  ${missing.join('\n  ')}`)
   }
 
+  const variants = pageVariantRedirects()
   writeFileSync(join(OUT, '_headers'), `${headers.join('\n\n')}\n`)
-  writeFileSync(join(OUT, '_redirects'), `${redirects.join('\n')}\n`)
+  writeFileSync(join(OUT, '_redirects'), `${[...redirects, ...variants].join('\n')}\n`)
   console.log(
     `Wrote ${OUT}/_headers (${headers.length} rules, indexing ${searchIndexingEnabled() ? 'on' : 'off'}) ` +
-      `and ${OUT}/_redirects (${redirects.length} rules); ${required.length} required files present.`,
+      `and ${OUT}/_redirects (${redirects.length} rules, plus ${variants.length} for URL variants); ` +
+      `${required.length} required files present.`,
   )
 }
 
