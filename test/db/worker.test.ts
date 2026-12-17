@@ -326,6 +326,14 @@ describe('the staging site lock', () => {
     expect(admin.headers.get('www-authenticate')).toContain('PakRemits admin')
   })
 
+  it('serves the email logo without the password, since mail apps cannot sign in', async () => {
+    const logo = await request('/pakrimits-email-logo.png')
+    expect(logo.status).toBe(200)
+    expect(await logo.text()).toBe('asset /pakrimits-email-logo.png')
+    // Only that file: its neighbours stay locked.
+    expect((await request('/pakrimits-new-logo.svg')).status).toBe(401)
+  })
+
   it('locks an IP out after ten wrong passwords', async () => {
     for (let i = 0; i < 10; i++) await request('/', { headers: basic('wrong') })
     expect((await request('/', { headers: basic('test-site-password') })).status).toBe(429)

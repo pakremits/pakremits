@@ -17,6 +17,13 @@ import { isAdminAuthorization } from '@/lib/admin/basic-auth'
 import { countHit, isOverLimit } from '@/lib/limits'
 import { clientIp } from '@/lib/rate-limit'
 
+/**
+ * Files that must load without the password. Alert emails show the logo from
+ * the site that sent them, and a mail app cannot sign in, so behind the lock
+ * staging's emails showed a broken image.
+ */
+const PUBLIC_PATHS = new Set(['/pakrimits-email-logo.png'])
+
 const MAX_FAILURES = 10
 const FAILURE_WINDOW_MS = 15 * 60 * 1000
 
@@ -31,6 +38,7 @@ function locked(): Response {
 export async function siteLock(request: Request, url: URL): Promise<Response | null> {
   if (process.env.SITE_LOCKED !== 'true') return null
   if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return null
+  if (PUBLIC_PATHS.has(url.pathname)) return null
 
   const password = process.env.SITE_PASSWORD
   if (!password) {
